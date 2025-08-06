@@ -1,0 +1,63 @@
+import telebot
+import random
+from telebot.util import extract_arguments
+API_TOKEN = ''
+bot = telebot.TeleBot(API_TOKEN)
+
+class Car:
+    def __init__(self, color, brand):
+        self.color = color
+        self.brand = brand
+
+    def info(self):
+        return f"Машина марки {self.brand}, цвет — {self.color}."
+
+jokes = [
+    "Что делает программист, когда ему скучно? Начинает писать ToDo-лист… в бинарном коде.",
+    "Почему компьютер пошёл к врачу? У него был вирус!",
+    "Программисты не спят… они просто отлаживаются в горизонтальном положении."
+]
+
+quotes = [
+    "«Чтобы дойти до цели, надо прежде всего идти.» — Оноре де Бальзак",
+    "«Самое большое путешествие начинается с первого шага.» — Лао-Цзы",
+    "«Сложные вещи состоят из простых.» — Конфуций"
+]
+
+@bot.message_handler(commands=['start', 'help'])
+def send_welcome(message):
+    bot.reply_to(message, (
+        "Привет! Я умный бот 😊\n\n"
+        "Доступные команды:\n"
+        "/car — стандартная машина (Lexus, синий)\n"
+        "/car <цвет> <марка> — создать свою машину\n"
+        "/joke — расскажу шутку\n"
+        "/quote — поделюсь цитатой"
+    ))
+
+@bot.message_handler(commands=['car'])
+def handle_car(message):
+    args = extract_arguments(message.text)
+    parts = args.split()
+
+    if len(parts) == 2:
+        color, brand = parts
+        car = Car(color, brand)
+    else:
+        car = Car("синий", "Lexus")
+
+    bot.reply_to(message, car.info())
+
+@bot.message_handler(commands=['joke'])
+def tell_joke(message):
+    bot.reply_to(message, random.choice(jokes))
+
+@bot.message_handler(commands=['quote'])
+def send_quote(message):
+    bot.reply_to(message, random.choice(quotes))
+
+@bot.message_handler(func=lambda message: True)
+def echo_all(message):
+    bot.reply_to(message, message.text)
+
+bot.infinity_polling()
